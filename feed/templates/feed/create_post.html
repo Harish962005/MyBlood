@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div style="max-width:1000px; margin:0 auto; padding:40px 24px;">
+  <div style="display:flex; gap:24px;">
+
+    <!-- Form -->
+    <div style="flex:1;">
+      <div style="margin-bottom:28px;">
+        <div class="syne" style="font-size:22px; font-weight:800; margin-bottom:6px;">New Blood Request</div>
+        <div style="font-size:13px; color:rgba(255,255,255,0.3);">This goes live on the feed immediately after posting.</div>
+      </div>
+
+      <div style="background:#0d1020; border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:32px;">
+        <form method="POST">
+          {% csrf_token %}
+
+          <div style="font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.2); margin-bottom:20px; padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.05);">Patient Details</div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:24px;">
+            <div>
+              <label style="display:block; font-size:11px; color:rgba(255,255,255,0.4); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">Patient Name</label>
+              <input type="text" name="patient_name" placeholder="Full name" value="{{ form.patient_name.value|default:'' }}">
+              {% if form.patient_name.errors %}<div style="font-size:12px; color:#e07090; margin-top:6px;">{{ form.patient_name.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div>
+              <label style="display:block; font-size:11px; color:rgba(255,255,255,0.4); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">Blood Group</label>
+              <select name="blood_group">
+                {% for value, label in form.blood_group.field.choices %}
+                <option value="{{ value }}" {% if form.blood_group.value == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              {% if form.blood_group.errors %}<div style="font-size:12px; color:#e07090; margin-top:6px;">{{ form.blood_group.errors|join:", " }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:24px;">
+            <div>
+              <label style="display:block; font-size:11px; color:rgba(255,255,255,0.4); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">Units Needed</label>
+              <input type="number" name="units_needed" placeholder="1" min="1" value="{{ form.units_needed.value|default:'' }}">
+              {% if form.units_needed.errors %}<div style="font-size:12px; color:#e07090; margin-top:6px;">{{ form.units_needed.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div>
+              <label style="display:block; font-size:11px; color:rgba(255,255,255,0.4); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">Hospital</label>
+              <input type="text" name="hospital" placeholder="Hospital name" value="{{ form.hospital.value|default:'' }}">
+              {% if form.hospital.errors %}<div style="font-size:12px; color:#e07090; margin-top:6px;">{{ form.hospital.errors|join:", " }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div style="margin-bottom:24px;">
+            <label style="display:block; font-size:11px; color:rgba(255,255,255,0.4); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">Location</label>
+            <input type="text" name="location" placeholder="City, State" value="{{ form.location.value|default:'' }}">
+            {% if form.location.errors %}<div style="font-size:12px; color:#e07090; margin-top:6px;">{{ form.location.errors|join:", " }}</div>{% endif %}
+          </div>
+
+          <div style="font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.2); margin-bottom:20px; margin-top:32px; padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.05);">Urgency</div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:24px;">
+            <label style="padding:14px; border-radius:8px; border:1px solid rgba(176,42,74,0.6); background:rgba(176,42,74,0.15); cursor:pointer; text-align:center;">
+              <input type="radio" name="urgency" value="critical" style="display:none;" checked>
+              <div class="syne" style="font-size:13px; font-weight:700; color:#e07090;">Critical</div>
+              <div style="font-size:11px; color:rgba(255,255,255,0.3); margin-top:3px;">Within hours</div>
+            </label>
+            <label style="padding:14px; border-radius:8px; border:1px solid rgba(255,255,255,0.08); cursor:pointer; text-align:center;">
+              <input type="radio" name="urgency" value="urgent" style="display:none;">
+              <div class="syne" style="font-size:13px; font-weight:700; color:#e0a060;">Urgent</div>
+              <div style="font-size:11px; color:rgba(255,255,255,0.3); margin-top:3px;">Within 24hrs</div>
+            </label>
+            <label style="padding:14px; border-radius:8px; border:1px solid rgba(255,255,255,0.08); cursor:pointer; text-align:center;">
+              <input type="radio" name="urgency" value="normal" style="display:none;">
+              <div class="syne" style="font-size:13px; font-weight:700; color:#60c080;">Normal</div>
+              <div style="font-size:11px; color:rgba(255,255,255,0.3); margin-top:3px;">Planned ahead</div>
+            </label>
+          </div>
+
+          <div style="font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.2); margin-bottom:20px; padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.05);">Additional Info</div>
+
+          <div style="margin-bottom:24px;">
+            <label style="display:block; font-size:11px; color:rgba(255,255,255,0.4); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">Notes</label>
+            <textarea name="description" rows="3" placeholder="Any extra information for donors...">{{ form.description.value|default:'' }}</textarea>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:8px;">
+            <a href="/feed/" style="padding:13px 32px; background:transparent; border:1px solid rgba(255,255,255,0.12); border-radius:6px; color:rgba(255,255,255,0.5); font-family:'Syne',sans-serif; font-size:13px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; text-decoration:none; display:inline-block;">Cancel</a>
+            <button type="submit" style="padding:13px 32px; background:#b02a4a; border:none; border-radius:6px; color:#fff; font-family:'Syne',sans-serif; font-size:13px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; cursor:pointer;"
+              onmouseover="this.style.background='#8f1f38'"
+              onmouseout="this.style.background='#b02a4a'">
+              Post Request
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Sidebar Tips -->
+    <div style="width:220px; flex-shrink:0; padding-top:80px;">
+      <div style="background:#0d1020; border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:20px; margin-bottom:14px;">
+        <div class="syne" style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.25); margin-bottom:14px;">Posting Tips</div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.35); line-height:1.8;">
+          <div style="display:flex; gap:8px; margin-bottom:10px;"><div style="width:4px; height:4px; border-radius:50%; background:#b02a4a; margin-top:7px; flex-shrink:0;"></div><div>Be specific about hospital and location.</div></div>
+          <div style="display:flex; gap:8px; margin-bottom:10px;"><div style="width:4px; height:4px; border-radius:50%; background:#b02a4a; margin-top:7px; flex-shrink:0;"></div><div>Set the correct urgency level.</div></div>
+          <div style="display:flex; gap:8px;"><div style="width:4px; height:4px; border-radius:50%; background:#b02a4a; margin-top:7px; flex-shrink:0;"></div><div>Add a contact number in the notes.</div></div>
+        </div>
+      </div>
+      <div style="background:#0d1020; border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:20px;">
+        <div class="syne" style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.25); margin-bottom:14px;">Compatibility</div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.35); line-height:1.8;">
+          <div style="display:flex; gap:8px; margin-bottom:10px;"><div style="width:4px; height:4px; border-radius:50%; background:#b02a4a; margin-top:7px; flex-shrink:0;"></div><div>O- is the universal donor.</div></div>
+          <div style="display:flex; gap:8px;"><div style="width:4px; height:4px; border-radius:50%; background:#b02a4a; margin-top:7px; flex-shrink:0;"></div><div>AB+ is the universal recipient.</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('input[name="urgency"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+      document.querySelectorAll('label:has(input[name="urgency"])').forEach(label => {
+        label.style.border = '1px solid rgba(255,255,255,0.08)';
+        label.style.background = 'transparent';
+      });
+      const colors = { critical: 'rgba(176,42,74,0.6)', urgent: 'rgba(180,100,20,0.6)', normal: 'rgba(40,100,60,0.6)' };
+      const bgs = { critical: 'rgba(176,42,74,0.15)', urgent: 'rgba(180,100,20,0.15)', normal: 'rgba(40,100,60,0.15)' };
+      this.parentElement.style.border = '1px solid ' + colors[this.value];
+      this.parentElement.style.background = bgs[this.value];
+    });
+  });
+</script>
+
+{% endblock %}

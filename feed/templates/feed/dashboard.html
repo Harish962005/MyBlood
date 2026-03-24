@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+{% block nav_feed %}active{% endblock %}
+
+{% block content %}
+
+<div style="display:flex; max-width:1100px; margin:0 auto; padding:32px 24px; gap:28px;">
+
+    <!-- Feed -->
+    <div style="flex:1;">
+    {% if matched_posts %}
+<div style="background:#0d1020; border:1px solid rgba(176,42,74,0.2); border-radius:12px; padding:20px 24px; margin-bottom:24px;">
+
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+        <div>
+            <div class="syne" style="font-size:13px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:rgba(255,255,255,0.5);">
+                You Can Help
+                <span style="background:rgba(176,42,74,0.2); color:#b02a4a; font-size:10px; padding:2px 8px; border-radius:100px; margin-left:8px;">{{ matched_posts|length }} match{{ matched_posts|length|pluralize:"es" }}</span>
+            </div>
+            <div style="font-size:12px; color:rgba(255,255,255,0.2); margin-top:4px;">Based on your blood group — {{ user_blood }}</div>
+        </div>
+    </div>
+
+    {% for post in matched_posts %}
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-top:1px solid rgba(255,255,255,0.04);">
+
+        <div style="display:flex; align-items:center; gap:14px;">
+            <div class="syne" style="font-size:18px; font-weight:800; color:#b02a4a; min-width:36px;">{{ post.blood_group }}</div>
+            <div>
+                <div style="font-size:14px; font-weight:500;">{{ post.patient_name }}</div>
+                <div style="font-size:12px; color:rgba(255,255,255,0.3); margin-top:2px;">
+                    {{ post.hospital }} &nbsp;·&nbsp; {{ post.location }}
+                    {% if user_blood and post.location|lower|slice:":5" in request.user.profile.city|lower %}
+                    <span style="color:#60c080; margin-left:6px; font-size:11px;">Near you</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px;">
+            {% if post.urgency == 'critical' %}
+            <div style="font-size:10px; padding:3px 10px; border-radius:100px; background:rgba(176,42,74,0.15); color:#e07090; border:1px solid rgba(176,42,74,0.3);">Critical</div>
+            {% elif post.urgency == 'urgent' %}
+            <div style="font-size:10px; padding:3px 10px; border-radius:100px; background:rgba(180,100,20,0.15); color:#e0a060; border:1px solid rgba(180,100,20,0.3);">Urgent</div>
+            {% else %}
+            <div style="font-size:10px; padding:3px 10px; border-radius:100px; background:rgba(40,100,60,0.15); color:#60c080; border:1px solid rgba(40,100,60,0.3);">Normal</div>
+            {% endif %}
+
+            <form method="POST" action="/feed/respond/{{ post.id }}/" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" style="background:transparent; border:1px solid rgba(176,42,74,0.4); border-radius:5px; color:#b02a4a; font-size:12px; padding:6px 14px; cursor:pointer; font-family:'DM Sans',sans-serif;"
+                    onmouseover="this.style.background='rgba(176,42,74,0.1)'"
+                    onmouseout="this.style.background='transparent'">
+                    I can help
+                </button>
+            </form>
+        </div>
+
+    </div>
+    {% endfor %}
+
+</div>
+{% endif %}
+
+        <!-- Notifications Panel -->
+        {% if notifications %}
+        <div style="background:#0f1122; border:1px solid rgba(176,42,74,0.25); border-radius:12px; padding:16px 20px; margin-bottom:24px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+                <div class="syne" style="font-size:13px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:rgba(255,255,255,0.5);">
+                    Notifications
+                    <span style="background:#b02a4a; color:#fff; font-size:10px; padding:2px 7px; border-radius:100px; margin-left:8px;">{{ notifications|length }}</span>
+                </div>
+                <form method="POST" action="/feed/notifications/read/" style="display:inline;">
+    {% csrf_token %}
+    <button type="submit" style="background:transparent; border:none; font-size:12px; color:rgba(176,42,74,0.7); cursor:pointer; font-family:'DM Sans',sans-serif;">
+        Mark all read
+    </button>
+</form>
+            </div>
+
+            {% for notif in notifications %}
+            <div style="display:flex; gap:12px; align-items:flex-start; padding:12px 0; border-top:1px solid rgba(255,255,255,0.04);">
+
+                {% if notif.notif_type == 'response' %}
+                <div style="width:34px; height:34px; border-radius:50%; background:rgba(176,42,74,0.2); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#b02a4a; flex-shrink:0;">R</div>
+                {% elif notif.notif_type == 'fulfilled' %}
+                <div style="width:34px; height:34px; border-radius:50%; background:rgba(40,100,60,0.2); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#60c080; flex-shrink:0;">F</div>
+                {% else %}
+                <div style="width:34px; height:34px; border-radius:50%; background:rgba(70,20,100,0.2); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#a060e0; flex-shrink:0;">!</div>
+                {% endif %}
+
+                <div style="flex:1;">
+                    <div style="font-size:13px; color:rgba(255,255,255,0.7); line-height:1.6;">{{ notif.message }}</div>
+                    <div style="font-size:11px; color:rgba(255,255,255,0.2); margin-top:4px;">{{ notif.created_at|timesince }} ago</div>
+                </div>
+
+                <div style="width:6px; height:6px; border-radius:50%; background:#b02a4a; margin-top:6px; flex-shrink:0;"></div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Feed Header -->
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+            <div>
+                <div class="syne" style="font-size:16px; font-weight:700;">Active Requests</div>
+                <div style="font-size:12px; color:rgba(255,255,255,0.25); margin-top:2px;">
+                    <span class="live-dot"></span><span id="post-count">{{ posts|length }} open request{{ posts|length|pluralize }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Pills -->
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
+    <div onclick="filterBlood('all')" id="pill-all" class="filter-pill active-pill">All</div>
+    <div onclick="filterBlood('A+')" id="pill-A+" class="filter-pill">A+</div>
+    <div onclick="filterBlood('A-')" id="pill-A-" class="filter-pill">A-</div>
+    <div onclick="filterBlood('B+')" id="pill-B+" class="filter-pill">B+</div>
+    <div onclick="filterBlood('B-')" id="pill-B-" class="filter-pill">B-</div>
+    <div onclick="filterBlood('O+')" id="pill-O+" class="filter-pill">O+</div>
+    <div onclick="filterBlood('O-')" id="pill-O-" class="filter-pill">O-</div>
+    <div onclick="filterBlood('AB+')" id="pill-AB+" class="filter-pill">AB+</div>
+    <div onclick="filterBlood('AB-')" id="pill-AB-" class="filter-pill">AB-</div>
+</div>
+
+<!-- City search -->
+<div style="margin-bottom:24px; position:relative;">
+    <input type="text" id="city-search" placeholder="Filter by city..."
+        oninput="filterCity(this.value)"
+        style="border-bottom:1px solid rgba(255,255,255,0.12); padding:10px 0 10px 28px; font-size:13px; color:#fff; background:transparent; width:100%; outline:none; font-family:'DM Sans',sans-serif;">
+    <svg style="position:absolute; left:0; top:12px; opacity:0.3;" width="16" height="16" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    </svg>
+</div>
+
+        <!-- Posts -->
+  {% for post in posts %}
+<div class="card slide-up post-card"
+    data-blood="{{ post.blood_group }}"
+    data-location="{{ post.location|lower }}">
+
+    <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:14px;">
+        <div class="syne" style="font-size:22px; font-weight:800; color:#b02a4a;">{{ post.blood_group }}</div>
+        {% if post.urgency == 'critical' %}
+        <div style="font-size:10px; letter-spacing:0.1em; text-transform:uppercase; padding:4px 10px; border-radius:100px; background:rgba(176,42,74,0.15); color:#e07090; border:1px solid rgba(176,42,74,0.3);">Critical</div>
+        {% elif post.urgency == 'urgent' %}
+        <div style="font-size:10px; letter-spacing:0.1em; text-transform:uppercase; padding:4px 10px; border-radius:100px; background:rgba(180,100,20,0.15); color:#e0a060; border:1px solid rgba(180,100,20,0.3);">Urgent</div>
+        {% else %}
+        <div style="font-size:10px; letter-spacing:0.1em; text-transform:uppercase; padding:4px 10px; border-radius:100px; background:rgba(40,100,60,0.15); color:#60c080; border:1px solid rgba(40,100,60,0.3);">Normal</div>
+        {% endif %}
+    </div>
+
+    <div class="syne" style="font-size:16px; font-weight:700; margin-bottom:6px;">{{ post.patient_name }}</div>
+    <div style="font-size:13px; color:rgba(255,255,255,0.35); line-height:1.7;">
+        <span style="color:rgba(255,255,255,0.6);">{{ post.units_needed }} unit{{ post.units_needed|pluralize }}</span> needed &nbsp;·&nbsp;
+        <span style="color:rgba(255,255,255,0.6);">{{ post.hospital }}</span> &nbsp;·&nbsp; {{ post.location }}
+    </div>
+    {% if post.description %}
+    <div style="font-size:13px; color:rgba(255,255,255,0.35); margin-top:6px;">{{ post.description }}</div>
+    {% endif %}
+
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.05);">
+        <div style="display:flex; align-items:center; gap:8px;">
+            <div style="width:24px; height:24px; border-radius:50%; background:rgba(176,42,74,0.3); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:#b02a4a;">
+                {{ post.user.username|slice:":2"|upper }}
+            </div>
+            <div style="font-size:12px; color:rgba(255,255,255,0.3);">{{ post.user.username }}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+            <div style="font-size:11px; color:rgba(255,255,255,0.2);">{{ post.created_at|timesince }} ago</div>
+            <form method="POST" action="/feed/respond/{{ post.id }}/" style="display:inline;">
+                {% csrf_token %}
+                {% if post.user != request.user %}
+                <button type="submit" style="background:transparent; border:1px solid rgba(176,42,74,0.4); border-radius:5px; color:#b02a4a; font-size:12px; padding:6px 14px; cursor:pointer; font-family:'DM Sans',sans-serif;"
+                    onmouseover="this.style.background='rgba(176,42,74,0.1)'"
+                    onmouseout="this.style.background='transparent'">
+                    I can help
+                </button>
+                {% else %}
+                <span style="font-size:12px; color:rgba(255,255,255,0.2);">Your post</span>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+</div>
+{% empty %}
+<div style="text-align:center; padding:60px 0; color:rgba(255,255,255,0.2);">
+    <div class="syne" style="font-size:18px; font-weight:700; margin-bottom:8px;">No active requests</div>
+    <div style="font-size:13px;">Be the first to post a blood request</div>
+</div>
+{% endfor %}
+    </div>
+
+    <!-- Sidebar -->
+    <div style="width:260px; flex-shrink:0;">
+
+        <!-- Profile Card -->
+        <div class="card" style="margin-bottom:16px;">
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+                <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,#b02a4a,#5a1a6e); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:700; font-size:14px;">
+                    {{ request.user.username|slice:":2"|upper }}
+                </div>
+                <div>
+                    <div class="syne" style="font-size:14px; font-weight:700;">{{ request.user.username }}</div>
+                    <div style="font-size:12px; color:#b02a4a; margin-top:2px;">
+                        {{ request.user.profile.blood_group }} &nbsp;·&nbsp; {{ request.user.profile.city }}
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex; border-top:1px solid rgba(255,255,255,0.05);">
+                <div style="flex:1; text-align:center; padding:10px 0;">
+                    <div class="syne" style="font-size:18px; font-weight:700;">{{ request.user.post_set.count }}</div>
+                    <div style="font-size:10px; color:rgba(255,255,255,0.25); text-transform:uppercase; letter-spacing:0.06em; margin-top:2px;">Posts</div>
+                </div>
+                <div style="flex:1; text-align:center; padding:10px 0; border-left:1px solid rgba(255,255,255,0.05);">
+                    <div class="syne" style="font-size:18px; font-weight:700;">{% if request.user.profile.is_available %}Yes{% else %}No{% endif %}</div>
+                    <div style="font-size:10px; color:rgba(255,255,255,0.25); text-transform:uppercase; letter-spacing:0.06em; margin-top:2px;">Available</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medical Updates Card -->
+        <div class="card">
+            <div class="syne" style="font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.3); margin-bottom:16px;">Medical Updates</div>
+
+            {% for update in updates %}
+            <div style="padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid rgba(255,255,255,0.05);">
+                <div class="syne" style="font-size:13px; font-weight:700; margin-bottom:6px; color:rgba(255,255,255,0.8);">{{ update.title }}</div>
+                <div style="font-size:12px; color:rgba(255,255,255,0.4); line-height:1.7;">{{ update.content }}</div>
+                {% if update.source %}
+                <div style="font-size:11px; color:rgba(176,42,74,0.6); margin-top:8px; letter-spacing:0.05em;">{{ update.source }}</div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div style="font-size:13px; color:rgba(255,255,255,0.2);">No updates yet.</div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+<script>
+    let activeBlood = 'all';
+    let activeCity = '';
+
+    function filterBlood(blood) {
+        activeBlood = blood;
+
+        // Update pill styles
+        document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active-pill'));
+        const id = blood === 'all' ? 'pill-all' : 'pill-' + blood;
+        document.getElementById(id).classList.add('active-pill');
+
+        applyFilters();
+    }
+
+    function filterCity(city) {
+        activeCity = city.toLowerCase().trim();
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const cards = document.querySelectorAll('.post-card');
+        let visible = 0;
+
+        cards.forEach(card => {
+            const bloodMatch = activeBlood === 'all' || card.dataset.blood === activeBlood;
+            const cityMatch = activeCity === '' || card.dataset.location.includes(activeCity);
+
+            if (bloodMatch && cityMatch) {
+                card.classList.remove('hidden');
+                visible++;
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+
+        // Update count
+        const countEl = document.getElementById('post-count');
+        if (countEl) countEl.textContent = visible + ' open request' + (visible !== 1 ? 's' : '');
+    }
+</script>
+{% endblock %}

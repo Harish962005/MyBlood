@@ -1,0 +1,84 @@
+{% extends "accounts/base.html" %}
+{% block content %}
+
+<div style="max-width:700px; margin:0 auto; padding:40px 24px;">
+
+  <div style="margin-bottom:28px;">
+    <div class="syne" style="font-size:22px; font-weight:800; margin-bottom:6px;">Complete Your Profile</div>
+    <div style="font-size:13px; color:rgba(255,255,255,0.3); line-height:1.6;">Tell us a bit about yourself so donors and requesters can find you. This takes less than a minute.</div>
+  </div>
+
+  <div style="background:#0d1020; border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:32px;">
+
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div style="font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.2); margin-bottom:20px; padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.05);">Blood Information</div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:24px;">
+        <div>
+          <label style="display:block; font-size:11px; color:rgba(255,255,255,0.4); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">Blood Group</label>
+          <select name="blood_group">
+            {% for value, label in form.blood_group.field.choices %}
+            <option value="{{ value }}" {% if form.blood_group.value == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          {% if form.blood_group.errors %}<div style="font-size:12px; color:#e07090; margin-top:6px;">{{ form.blood_group.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div>
+          <label style="display:block; font-size:11px; color:rgba(255,255,255,0.4); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">Last Donated</label>
+          <input type="date" name="last_donated" value="{{ form.last_donated.value|default:'' }}">
+          {% if form.last_donated.errors %}<div style="font-size:12px; color:#e07090; margin-top:6px;">{{ form.last_donated.errors|join:", " }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div style="margin-bottom:24px;">
+        <label style="display:block; font-size:11px; color:rgba(255,255,255,0.4); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">Available to Donate</label>
+        <select name="is_available">
+          <option value="True" {% if form.is_available.value %}selected{% endif %}>Yes, I am available</option>
+          <option value="False" {% if not form.is_available.value %}selected{% endif %}>No, not currently</option>
+        </select>
+      </div>
+
+      <div style="font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.2); margin-bottom:20px; margin-top:32px; padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.05);">Location</div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:24px;">
+        <div>
+          <label style="display:block; font-size:11px; color:rgba(255,255,255,0.4); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">City</label>
+          <input type="text" name="city" placeholder="Your city" value="{{ form.city.value|default:'' }}">
+          {% if form.city.errors %}<div style="font-size:12px; color:#e07090; margin-top:6px;">{{ form.city.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div>
+          <label style="display:block; font-size:11px; color:rgba(255,255,255,0.4); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">State</label>
+          <input type="text" name="state" placeholder="Your state" value="{{ form.state.value|default:'' }}">
+          {% if form.state.errors %}<div style="font-size:12px; color:#e07090; margin-top:6px;">{{ form.state.errors|join:", " }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div style="font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.2); margin-bottom:20px; margin-top:32px; padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.05);">Contact & Bio</div>
+
+      <div style="margin-bottom:24px;">
+        <label style="display:block; font-size:11px; color:rgba(255,255,255,0.4); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">Phone Number</label>
+        <input type="text" name="phone" placeholder="+91 00000 00000" value="{{ form.phone.value|default:'' }}">
+        {% if form.phone.errors %}<div style="font-size:12px; color:#e07090; margin-top:6px;">{{ form.phone.errors|join:", " }}</div>{% endif %}
+      </div>
+
+      <div style="margin-bottom:24px;">
+        <label style="display:block; font-size:11px; color:rgba(255,255,255,0.4); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">Bio</label>
+        <textarea name="bio" rows="3" placeholder="Tell donors a little about yourself...">{{ form.bio.value|default:'' }}</textarea>
+        {% if form.bio.errors %}<div style="font-size:12px; color:#e07090; margin-top:6px;">{{ form.bio.errors|join:", " }}</div>{% endif %}
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+        <button type="submit" style="padding:13px 32px; background:#b02a4a; border:none; border-radius:6px; color:#fff; font-family:'Syne',sans-serif; font-size:13px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; cursor:pointer;"
+          onmouseover="this.style.background='#8f1f38'"
+          onmouseout="this.style.background='#b02a4a'">
+          Save and Continue
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+{% endblock %}

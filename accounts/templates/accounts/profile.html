@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div style="max-width:900px; margin:0 auto; padding:40px 24px;">
+
+  <!-- Profile Header -->
+  <div style="background:#0d1020; border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:28px; margin-bottom:20px; display:flex; align-items:center; gap:24px;">
+    <div style="width:72px; height:72px; border-radius:50%; background:linear-gradient(135deg,#b02a4a,#5a1a6e); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:800; font-size:24px; flex-shrink:0;">
+      {{ request.user.username|slice:":2"|upper }}
+    </div>
+    <div style="flex:1;">
+      <div class="syne" style="font-size:22px; font-weight:800; margin-bottom:4px;">{{ request.user.username }}</div>
+      <div style="font-size:13px; color:rgba(255,255,255,0.35); line-height:1.8;">
+        <span style="color:#b02a4a; font-weight:500;">{{ profile.blood_group }}</span>
+        &nbsp;·&nbsp; {{ profile.city }}{% if profile.state %}, {{ profile.state }}{% endif %}
+        &nbsp;·&nbsp; Joined {{ request.user.date_joined|date:"M Y" }}
+      </div>
+      {% if profile.bio %}
+      <div style="font-size:13px; color:rgba(255,255,255,0.35); margin-top:6px;">{{ profile.bio }}</div>
+      {% endif %}
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-end;">
+      {% if profile.is_available %}
+      <div style="display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:100px; background:rgba(40,100,60,0.15); border:1px solid rgba(40,100,60,0.4); font-size:12px; color:#60c080;">
+        <div style="width:6px; height:6px; border-radius:50%; background:#60c080; animation:blink 1.4s infinite;"></div>
+        Available
+      </div>
+      {% else %}
+      <div style="display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:100px; background:rgba(100,40,40,0.15); border:1px solid rgba(100,40,40,0.4); font-size:12px; color:rgba(255,255,255,0.3);">
+        Not Available
+      </div>
+      {% endif %}
+      <a href="/accounts/profile/edit/" style="padding:8px 16px; background:transparent; border:1px solid rgba(255,255,255,0.12); border-radius:6px; color:rgba(255,255,255,0.5); font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; text-decoration:none;">Edit Profile</a>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:24px;">
+    <div style="background:#0d1020; border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:16px; text-align:center;">
+      <div class="syne" style="font-size:24px; font-weight:800;">{{ posts|length }}</div>
+      <div style="font-size:11px; color:rgba(255,255,255,0.25); text-transform:uppercase; letter-spacing:0.06em; margin-top:4px;">Posts</div>
+    </div>
+    <div style="background:#0d1020; border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:16px; text-align:center;">
+      <div class="syne" style="font-size:24px; font-weight:800;">{{ profile.blood_group }}</div>
+      <div style="font-size:11px; color:rgba(255,255,255,0.25); text-transform:uppercase; letter-spacing:0.06em; margin-top:4px;">Blood Group</div>
+    </div>
+    <div style="background:#0d1020; border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:16px; text-align:center;">
+      <div class="syne" style="font-size:24px; font-weight:800;">{{ profile.last_donated|date:"M Y"|default:"—" }}</div>
+      <div style="font-size:11px; color:rgba(255,255,255,0.25); text-transform:uppercase; letter-spacing:0.06em; margin-top:4px;">Last Donated</div>
+    </div>
+  </div>
+
+  <!-- Posts -->
+  <div class="syne" style="font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.25); margin-bottom:14px;">My Requests</div>
+
+  {% for post in posts %}
+<div style="background:#0d1020; border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:16px 20px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between;">
+    <div style="display:flex; align-items:center; gap:14px;">
+        <div class="syne" style="font-size:18px; font-weight:800; color:#b02a4a;">{{ post.blood_group }}</div>
+        <div>
+            <div style="font-size:14px; font-weight:500;">{{ post.patient_name }}</div>
+            <div style="font-size:12px; color:rgba(255,255,255,0.3); margin-top:2px;">
+                {{ post.hospital }} &nbsp;·&nbsp; {{ post.location }} &nbsp;·&nbsp; {{ post.units_needed }} unit{{ post.units_needed|pluralize }}
+            </div>
+        </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px;">
+        {% if post.is_fulfilled %}
+        <div style="font-size:10px; padding:3px 10px; border-radius:100px; background:rgba(40,100,60,0.15); color:#60c080; border:1px solid rgba(40,100,60,0.3);">Fulfilled</div>
+        {% else %}
+        <div style="font-size:10px; padding:3px 10px; border-radius:100px; background:rgba(176,42,74,0.15); color:#e07090; border:1px solid rgba(176,42,74,0.3);">Active</div>
+        <form method="POST" action="/feed/fulfill/{{ post.id }}/" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" style="background:transparent; border:1px solid rgba(40,100,60,0.4); border-radius:5px; color:#60c080; font-size:11px; padding:5px 12px; cursor:pointer; font-family:'DM Sans',sans-serif;"
+                onmouseover="this.style.background='rgba(40,100,60,0.1)'"
+                onmouseout="this.style.background='transparent'">
+                Mark Fulfilled
+            </button>
+        </form>
+        {% endif %}
+        <form method="POST" action="/feed/delete/{{ post.id }}/" style="display:inline;" onsubmit="return confirm('Delete this post?')">
+            {% csrf_token %}
+            <button type="submit" style="background:transparent; border:1px solid rgba(255,255,255,0.1); border-radius:5px; color:rgba(255,255,255,0.3); font-size:11px; padding:5px 12px; cursor:pointer; font-family:'DM Sans',sans-serif;"
+                onmouseover="this.style.background='rgba(255,255,255,0.05)'"
+                onmouseout="this.style.background='transparent'">
+                Delete
+            </button>
+        </form>
+    </div>
+</div>
+{% empty %}
+<div style="text-align:center; padding:40px 0; color:rgba(255,255,255,0.2); font-size:13px;">No posts yet.</div>
+{% endfor %}
+
+</div>
+
+<style>
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+</style>
+
+{% endblock %}
